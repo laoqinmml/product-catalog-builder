@@ -132,9 +132,32 @@ const rules = {
 
 ## 七、防垃圾（足够用，不用上验证码）
 
-- **蜜罐**：表单里放一个屏幕外、`tabindex="-1"`、`aria-hidden` 的输入框；提交时该字段有值就返回 200 但静默丢弃
-- **限流**：按 `ip_hash`（IP + salt 的 SHA-256 前 8 字节）统计一小时内的提交数，超过阈值返回 429
-- 都不需要第三方服务，也不会给访客增加一步交互
+三层，按成本和效果排：
+
+1. **蜜罐**：表单里放一个屏幕外、`tabindex="-1"`、`aria-hidden` 的输入框；提交时该字段有值就返回 200 但静默丢弃
+2. **限流**：按 `ip_hash`（IP + salt 的 SHA-256 前 8 字节）统计一小时内的提交数，超过阈值返回 429
+3. **内容打分**（挡"人写的营销邮件"）：蜜罐和限流挡不住 SEO / 建站 / 外链推广，那些是人手动填的。按话术打分：
+
+```js
+const SPAM_PHRASES = [
+  "search engine optimization", "seo", "backlink", "guest post", "link building",
+  "domain authority", "first page of google", "digital marketing", "web design",
+  "lead generation", "crawl", "indexing", "we ran a check", "while checking your",
+  "reply with your phone", "your phone number", "convenient time", "schedule a call",
+  "we can help", "grow your business",
+];
+// 命中一个短语 +1；正文带 URL +2
+if (/\b(bolt|torque|wrench|tensioner|pump|flange|hydraulic|mpa|nm)\b/i.test(text)) score -= 3; // 真询盘里出现产品词就扣分
+const isSpam = score >= 3;
+```
+
+命中的线索**不要直接丢**——写进库 + `status='spam'` + `spam_score` / `spam_reason`，但**不发通知邮件、不发回执**，接口照样返回 `{ ok: true }`（不让对方知道被识破）。后台默认隐藏垃圾线索，加一个「Spam」按钮和 `?spam=1` 才能看到，列表里显示命中的关键词，方便判断是否误杀。
+
+三个细节：
+
+- **产品词必须用 `\b` 词边界**。`nm` 这种短词用 `includes` 会命中 "environment" / "government"，把真询盘的分数抵消掉
+- **超过一定分数才拦截**，阈值设 3；单条命中「we can help」这种常见短语只算 1 分，不会误杀
+- **不要用验证码挡这类垃圾**：SEO 推广是人写的甚至手工提交的，验证码对它们无效，只会增加客户摩擦
 
 ## 八、/admin/leads
 
