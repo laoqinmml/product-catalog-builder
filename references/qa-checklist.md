@@ -1,4 +1,4 @@
-﻿# 步骤 6：质检
+# 步骤 6：质检
 
 目标：在交付之前，用脚本 + 肉眼双重确认「页数、页码、素材引用、PDF 图片体积」都对得上。产物是一份照得出的验收结论。
 
@@ -113,6 +113,18 @@ python "$skill\scripts\inspect_pdf_images.py" "$root\输出\<名称>.pdf"
 - [ ] 页面上没有"公司详情见报价单"这类占位话术，也没有只留标题的空区块
 
 - [ ] 发一封带 SEO 话术的测试提交：接口返回 200、status=spam、不发邮件，后台默认列表看不到，?spam=1 能看到判断依据
+
+## Astro 站点
+
+- [ ] `src/pages/*.astro` 是真 Astro 标记，不是 `<Fragment set:html={整页字符串}>`
+- [ ] `dist/_astro/` 有带 hash 的 CSS 和 JS；页面通过 `<link rel="stylesheet">` + `<script type="module">` 引用
+- [ ] HTML 里没有内联 `<style>` 了（`<style` 计数 = 0）
+- [ ] `_headers` 里 `/_astro/*` 是 `public, max-age=31536000, immutable`
+- [ ] `<meta name="generator" content="Astro v…">` 在（手写 head 要手动加）
+- [ ] 文字逐页对比旧版 0 差异、结构归一化对比全同、`npm run check` all clean
+- [ ] 线上 HTML 与 `dist` 里的文件逐字节相同
+- [ ] 运行时：同意条、WhatsApp 文案改写、hover 菜单、表单字段正常，无 console error
+- [ ] 若 CMS 已迁构建时：响应头不再有 `x-vorlix-content: sanity`
 
 ## 常见坑
 

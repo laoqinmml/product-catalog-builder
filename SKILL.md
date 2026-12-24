@@ -104,6 +104,20 @@ python "$skill\scripts\inspect_pdf_images.py" "$root\输出\<名称>.pdf"
 
 完整清单（含是否进导航 / 是否进 sitemap / 是否索引）、转化页的六条规矩和链接关系自查见 [`references/web-page-plan.md`](references/web-page-plan.md)。
 
+## 网站用 Astro 构建
+
+静态站（Cloudflare Pages）用 **Astro 7** 写成真正的组件站，不要用 `node build.mjs` 拼字符串：
+
+- `src/layouts/Layout.astro` + `src/components/*.astro` + `src/pages/*.astro`（产品页 `[slug].astro` 用 `getStaticPaths`）；`sitemap.xml.ts`、`llms.txt.ts` 做端点
+- **不是 Astro**：在 `.astro` 里只写 `<Fragment set:html={renderer.home()} />` 包旧字符串模板——输出与旧版逐字节相同，等于没迁
+- **CSS/JS 走 Astro 的 Vite 管线**：Layout 里 `import "../styles/site.css"`，模板里 `<script src="../scripts/app.js"></script>` → 产出 `dist/_astro/Layout.<hash>.css`、`<hash>.js`；`_headers` 给 `/_astro/*` 设 `max-age=31536000, immutable`
+- 内联 CSS（`<style set:html>`）每页重复 44 KB，还让检测器看不到 Astro；外链后 HTML 从 102 KB → 58 KB（Brotli 16 → 9.5 KB），首访多一个请求、翻页共享缓存，**多页站选外链**
+- 手写 `<head>` 的 Layout 要自己加 `<meta name="generator" content="Astro v…">`；`data-astro-cid-*` 只有 `.astro` 的 scoped `<style>` 才会自动生成
+- 迁移后必须：文字逐页对比 0 差异、结构归一化对比 34/34、`npm run check`、线上 HTML === dist、运行时（同意条/WhatsApp 文案/菜单/表单）无报错
+- 迁完把 worker 里的运行时 CMS 重渲染去掉，改构建时读 Sanity（`src/lib/sanity-content.mjs`）；发布后需重新构建才生效
+
+目录、实测数据、内置命令与踩过的坑（`process` 遮蔽、`import.meta.url` 读 JSON、`set:html` 包壳）见 [`references/astro-site-build.md`](references/astro-site-build.md)。
+
 ## Cloudflare 令牌：先问清权限，再动手
 
 要 Agent 操作 Cloudflare（DNS、Pages 部署、D1、站点设置），**开口就要一份明确的权限清单，别指望一个令牌什么都能干**。最小可用集：
