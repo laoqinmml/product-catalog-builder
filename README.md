@@ -3,6 +3,7 @@
 一个 Codex Skill：把「做一本产品图册」拆成七步可重跑的流水线 —— 素材盘点 → 文案策划 → 视觉资产 → 页面工程 → 渲染出图 → 质检 → 交付，最终产出 210 × 297 mm A4 印刷级 PDF。
 
 - **每步可单独重跑**：改一页文案不用从头走全流程。
+- **本地可视化编辑**：按像素等比设置图片宽度，拖动文字和图片，使用全局参考线对齐。
 - **出的是真印刷文件**：PDF 里文字是矢量的，可以选中、可以搜索。
 - **图片按版面物理尺寸定点**：300 DPI 够用就不多给一个像素。
 - **不做 PDF 事后压缩**：封面和章节页的黑色渐变不会被压出条带。
@@ -40,7 +41,7 @@
 
 | 组件 | 用在哪 | 说明 |
 | --- | --- | --- |
-| Python 3.9+ | 4 个 `.py` 脚本 | 需要 `Pillow`（`build_print_sources.py`）和 `pikepdf`（`inspect_pdf_images.py`） |
+| Python 3.9+ | Python 脚本 | 生成编辑器只用标准库。打印流程需要 `Pillow`（`build_print_sources.py`）和 `pikepdf`（`inspect_pdf_images.py`） |
 | Node.js | `measure_assets.cjs` | 需要 `playwright-core`，用 `--playwright <所在目录>` 指过去 |
 | Microsoft Edge 或 Google Chrome | 页面渲染、打印 PDF | 无头模式调用 |
 | PowerShell 5.1+ / PowerShell 7 | 3 个 `.ps1` 脚本 | 内容全部是 ASCII，中英文环境都能跑 |
@@ -90,6 +91,14 @@ root/
 
 1. `-print.html` 必须和 `assets-print/` **同级**，打印版 HTML 里的相对路径靠这一点才能解析。
 2. `pages/*.html` 里的图写 `../assets/...`（它在 `pages/` 下一层），合并脚本会统一改写成 `assets/...`。
+
+## 本地图册编辑器
+
+```powershell
+python "$skill\scripts\build_catalog_editor.py" --html "$root\我的产品图册.html"
+```
+
+用 Edge 或 Chrome 打开生成的 `我的产品图册-Editor.html`。选中图片后，可在右侧的「图片宽度 px」输入目标宽度。高度等比调整，数值按页面 100% 缩放计算。连续滚动、框选和对齐设置见[图册编辑器说明](references/catalog-editor.md)。
 
 ## 标准流水线
 

@@ -1,6 +1,6 @@
 ---
 name: product-catalog-builder
-description: Build, update, render and QA a print-ready product catalogue (产品图册 / 产品画册 / 产品目录 / 产品手册) as A4 HTML pages plus a 300 DPI PDF. Use when the user wants to 做产品图册、做产品画册、生成产品目录、更新加页改版、重新导出 PDF, or fix PDF 体积暴涨、图片模糊、抠图白边、页码与文件名不一致、封面黑色渐变被压坏, and when they need a repeatable catalogue pipeline covering asset packing, page renders and a QA checklist.
+description: Build, visually edit, render and QA a print-ready product catalogue (产品图册 / 产品画册 / 产品目录 / 产品手册) as A4 HTML pages plus a 300 DPI PDF. Use for catalogue creation and revisions, a local HTML catalogue editor with proportional pixel-width sizing and alignment guides, PDF export, and troubleshooting catalogue rendering, image quality, pagination or file size.
 ---
 
 # 产品图册生成（Product Catalog Builder）
@@ -48,6 +48,10 @@ root/
 
 第 1–3 步做完再进第 4 步。页序表先定死，后面改版的成本最低。
 
+## 可视化编辑 HTML 图册
+
+合并 A4 图册后，若用户要手动调整图片或文字，用 `scripts/build_catalog_editor.py --html <合并版.html>` 生成同目录的 `<名称>-Editor.html`。在 Edge 或 Chrome 打开即可连续滚动、拖动多选、吸附对齐，并按像素等比设置图片宽度。导出新 HTML 后，用导出版继续测量和生成 PDF。参数与验收见 [图册编辑器](references/catalog-editor.md)。
+
 ## 标准流水线
 
 `$skill` 是本 skill 目录，`$root` 是图册工程根目录（用绝对路径），`<名称>` 是图册名，
@@ -71,6 +75,7 @@ python "$skill\scripts\inspect_pdf_images.py" "$root\输出\<名称>.pdf"
 各脚本参数：
 
 - `build_catalog_html.py --root <dir> [--out <file>] [--title <title>]`
+- `build_catalog_editor.py --html <file> [--out <file>] [--margins-mm <top> <right> <bottom> <left>]`
 - `measure_assets.cjs --html <file> --out <json> --playwright <dir> [--chrome <exe>]`
 - `reset_print_assets.ps1 -Root <dir>`
 - `build_print_sources.py --root <dir> [--usage <json>] [--out-dir <dir>] [--html <file>] [--dpi 300] [--quality 92] [--max-side 3400]`

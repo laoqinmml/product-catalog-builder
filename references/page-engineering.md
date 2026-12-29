@@ -21,6 +21,7 @@ root/
 - 每个 `pages/*.html` 是**完整可独立打开的 HTML**（有自己的 `<head>`、能直接双击看）。
 - 合并版给每个页面套一层 `<section class="sheet">` 并内联 `styles/catalog.css`。
 - 页面里的图写 `../assets/...`，合并脚本替换成 `assets/...`。
+- 合并后如需直接拖动元素、按像素等比设宽，参见[图册编辑器](catalog-editor.md)。从编辑器导出的 HTML 可继续用于打印流程。
 
 ## 一页 = 一个 `.sheet`
 
